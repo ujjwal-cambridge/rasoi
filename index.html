@@ -96,11 +96,11 @@
     flex: 1;
     background: none;
     border: none;
-    padding: 14px 4px 12px;
+    padding: 14px 2px 12px;
     font-family: inherit;
     font-size: 10px;
     text-transform: uppercase;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.14em;
     color: var(--ink-faint);
     cursor: pointer;
     font-weight: 500;
@@ -504,6 +504,161 @@
     main { padding: 32px; }
     .recipe-title { font-size: 42px; }
   }
+
+  /* Servings toggle */
+  .servings-toggle {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+  }
+  .servings-toggle .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--ink-faint);
+    font-weight: 500;
+  }
+  .servings-toggle .options {
+    display: flex; gap: 4px; margin-left: auto;
+    background: var(--bg);
+    border-radius: 100px;
+    padding: 3px;
+  }
+  .servings-toggle .options button {
+    background: none;
+    border: none;
+    padding: 6px 14px;
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-radius: 100px;
+    transition: all 0.15s;
+  }
+  .servings-toggle .options button.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  /* Out & About tab */
+  .out-hero {
+    padding: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+  }
+  .out-hero-kicker {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .out-hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .out-hero p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+  }
+  .slot-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 20px 0 8px;
+    padding: 0 4px;
+  }
+  .slot-header h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+  }
+  .slot-header .target {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--ink-faint);
+    font-weight: 500;
+  }
+  .slot-note {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    padding: 10px 14px;
+    border-left: 2px solid var(--accent);
+    background: var(--bg-card);
+    margin-bottom: 14px;
+  }
+  .store-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+  .store-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 17px;
+    font-style: italic;
+    color: var(--accent);
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .pick {
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .pick:last-child { border-bottom: none; padding-bottom: 0; }
+  .pick:first-child { padding-top: 0; }
+  .pick-name {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-bottom: 3px;
+  }
+  .pick-detail {
+    font-size: 12px;
+    color: var(--ink-faint);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    margin-bottom: 6px;
+  }
+  .pick-macro {
+    font-size: 12px;
+    color: var(--ink);
+    font-family: 'Fraunces', serif;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .pick-tip {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .pick-tip::before {
+    content: '↪ ';
+    color: var(--accent);
+    font-weight: 600;
+  }
 </style>
 </head>
 <body>
@@ -527,6 +682,7 @@
   <button data-tab="today" class="active"><span class="dot"></span>Today</button>
   <button data-tab="week"><span class="dot"></span>Week</button>
   <button data-tab="library"><span class="dot"></span>Library</button>
+  <button data-tab="out"><span class="dot"></span>Out</button>
   <button data-tab="grocery"><span class="dot"></span>Grocery</button>
 </nav>
 
@@ -1267,6 +1423,126 @@ const DESSERTS = [
 
 const ALL_MEALS = [...BRUNCHES, ...DINNERS, ...SNACKS, ...DESSERTS];
 
+// ============ OUT & ABOUT: UK Store Options ============
+// For when you're travelling or can't cook. Vegetarian, protein-forward picks.
+// Product lines change — treat specific names as suggestions; the macros and category patterns are what matter.
+// Always check the label: aim for 20g+ protein at brunch/dinner, 10g+ at snack.
+
+const STORES = {
+  'Brunch': {
+    kcalTarget: '500–650',
+    proteinTarget: '25g+',
+    note: 'Pair a protein-forward base (wrap / salad bowl / big yogurt) with a side to hit protein. One item alone rarely delivers 25g.',
+    options: [
+      {
+        store: 'Pret',
+        picks: [
+          { name: 'Falafel & Halloumi Hot Wrap', detail: 'Chickpea + halloumi combo', macro: '~620 kcal, ~22g protein', tip: 'Add a boiled egg pot on the side for +6g protein.' },
+          { name: 'Hummus & Falafel Mezze Salad', detail: 'Sweet potato falafel, hummus, brown rice, quinoa', macro: '~500 kcal, ~15g protein', tip: 'Order with an Egg & Spinach Protein Pot alongside (+15g protein).' },
+          { name: 'Veggie Protein Pot (egg / edamame varieties)', detail: 'High protein small format', macro: '~200–300 kcal, 15–20g protein', tip: 'Two pots + a side salad = a proper brunch.' }
+        ]
+      },
+      {
+        store: 'M&S',
+        picks: [
+          { name: 'Nutty Super Wholefood Salad', detail: 'Seeds, beans, quinoa, nuts, dressing on the side', macro: '~400 kcal, ~15g protein', tip: 'Add a pack of Greek Lighter Salad Cheese (~200 kcal, 19g protein) to push protein over 30g.' },
+          { name: 'Gut Booster Salad', detail: '35 plants, turmeric tahini dressing', macro: '~400 kcal, ~12g protein', tip: 'Pair with Cook With M&S Wholegrain & Edamame pouch + a hard-boiled egg.' },
+          { name: 'Sesame, Chilli & Coriander Tofu', detail: 'Ready-to-eat protein block', macro: '~180 kcal, 18g protein', tip: 'Build your own: this tofu + a bag of salad + an edamame pouch from the pulses aisle.' }
+        ]
+      },
+      {
+        store: "Sainsbury's",
+        picks: [
+          { name: 'High Protein Strained Natural Yogurt + granola', detail: 'New 2026 high protein range', macro: '~400 kcal combined, 30g+ protein', tip: 'One pot is 23g protein. Top with their High Protein Granola and berries.' },
+          { name: 'The Gym Kitchen veg meal (check pack)', detail: 'Ready meals, some paneer/tofu-based', macro: '~450 kcal, ~25–30g protein', tip: 'Look for the paneer makhani or tofu variants — rotate often.' },
+          { name: 'High Protein Tortilla Wrap + paneer / egg filling', detail: '10g protein per wrap', macro: '~500 kcal self-built, 25g+ protein', tip: 'Grab the wrap, a pot of paneer or 2 boiled eggs, hummus, bag of rocket. Assemble in 2 min.' }
+        ]
+      },
+      {
+        store: 'Tesco',
+        picks: [
+          { name: 'The Gym Kitchen vegetarian ready meal', detail: 'Check pack — veg options rotate', macro: '~400–500 kcal, 25g+ protein', tip: 'Paneer-based and mushroom-based SKUs are usually the veg ones.' },
+          { name: 'Hide Creamy Mushroom Pasta with Kale & Pecorino', detail: 'New Dr. Rupy range — only veg SKU in Hide', macro: '~500 kcal, 25g+ protein, 8g+ fibre', tip: 'Vegetarian (not vegan). The other Hide products are chicken.' },
+          { name: 'Beautifully Balanced veg salad + cottage cheese pot', detail: 'Build your own', macro: '~500 kcal combined, 25g+ protein', tip: 'Cottage cheese pots at Tesco are 15g+ protein for ~100 kcal — underrated.' }
+        ]
+      }
+    ]
+  },
+  'Snack': {
+    kcalTarget: '150–220',
+    proteinTarget: '10g+',
+    note: 'The best snack across all UK stores is a high-protein yogurt pot. Grab one, pair with fruit or nuts. 5 minutes, 15g+ protein.',
+    options: [
+      {
+        store: 'Pret',
+        picks: [
+          { name: 'Egg & Spinach Protein Pot', detail: 'Two boiled eggs + spinach', macro: '~200 kcal, 15g protein', tip: 'Their most reliable veg protein snack.' },
+          { name: 'Super Fruit Pot', detail: 'Fresh berries, pomegranate', macro: '~100 kcal, 2g protein', tip: 'Pair with a protein pot above for a balanced snack.' }
+        ]
+      },
+      {
+        store: 'M&S',
+        picks: [
+          { name: 'Greek Lighter Salad Cheese (half pack)', detail: 'Like feta but lower fat', macro: '~200 kcal, 19g protein', tip: 'Eat with cherry tomatoes and olives — instant Mediterranean snack.' },
+          { name: 'Hard-boiled egg + cherry tomato pot', detail: 'Grab-and-go duo', macro: '~150 kcal combined, 12g protein', tip: 'Look in the snacks-to-go chiller near the sandwiches.' },
+          { name: 'Edamame snack pouch', detail: 'Salted pod edamame', macro: '~120 kcal, 11g protein', tip: 'Best easy veg-protein snack under £2.' }
+        ]
+      },
+      {
+        store: "Sainsbury's",
+        picks: [
+          { name: 'High Protein Yogurt Pot (strained natural)', detail: 'New 2026 range, 23g protein', macro: '~180 kcal, 23g protein', tip: 'Best protein-per-pound in the entire UK chilled aisle right now.' },
+          { name: 'Mighty Slice Protein Cheesecake', detail: 'Dessert that doubles as protein snack', macro: '~200 kcal, 15g+ protein', tip: 'Only if you are craving sweet — check sugar content on pack.' }
+        ]
+      },
+      {
+        store: 'Tesco',
+        picks: [
+          { name: 'High Protein Yogurt + berries', detail: 'Tesco or Arla Protein range', macro: '~200 kcal combined, 20g protein', tip: 'The Arla Skyr pots and Tesco own-brand high protein yogurts both work.' },
+          { name: 'Roasted chickpea / chana bag', detail: 'Bombay mix alternative without the oil overload', macro: '~150 kcal, 8g protein', tip: 'Search "roasted chickpeas" in the snack aisle — crunch hit without frying.' },
+          { name: 'Hide Snack Pot (non-chicken alternative)', detail: 'Check veg variants as range expands', macro: '~150 kcal, 8–12g protein', tip: 'Currently chicken-only but range is growing — check pack.' }
+        ]
+      }
+    ]
+  },
+  'Dinner': {
+    kcalTarget: '450–600',
+    proteinTarget: '25g+',
+    note: 'Build-your-own beats pre-packed for dinner. Grab a bag of salad, a protein, and a dressing — 3 items, 5 minutes, hits macros.',
+    options: [
+      {
+        store: 'Pret',
+        picks: [
+          { name: 'Veggie salad + Protein Pot', detail: 'Egg & Spinach Protein Pot on top of any veg salad', macro: '~450 kcal combined, 25g+ protein', tip: 'Not ideal but workable if nothing else is open late.' }
+        ]
+      },
+      {
+        store: 'M&S',
+        picks: [
+          { name: 'Build your own: Bag of salad leaves + Sesame Chilli Tofu + seed mix', detail: 'Base + protein + fat', macro: '~450 kcal, 28g protein', tip: 'This is genuinely the best grab-and-go dinner for your goals in the UK right now.' },
+          { name: 'Supergreen Salad + Greek Lighter Salad Cheese', detail: 'Salad base + feta-like protein', macro: '~400 kcal, 22g protein', tip: 'Add a hard-boiled egg pot for +6g protein.' },
+          { name: 'Quinoa & Supergreen Salad + tofu or egg', detail: 'Grain base + protein add-on', macro: '~500 kcal, 25g protein', tip: 'Works when you need more carbs (heavy training day).' }
+        ]
+      },
+      {
+        store: "Sainsbury's",
+        picks: [
+          { name: 'The Gym Kitchen paneer / veg meal', detail: 'Ready meal, no cooking, high protein', macro: '~450 kcal, 30g protein', tip: 'Check for saag paneer and paneer tikka SKUs — rotate.' },
+          { name: 'High Protein wrap self-build: wrap + paneer + salad + yogurt dip', detail: 'DIY Indian-style wrap', macro: '~550 kcal, 30g+ protein', tip: 'Grab the ingredients separately, assemble at home or office.' }
+        ]
+      },
+      {
+        store: 'Tesco',
+        picks: [
+          { name: 'Cottage cheese pot + bag of salad + seeds', detail: 'Underrated high-protein build', macro: '~400 kcal, 30g protein', tip: 'Cottage cheese is the cheapest 15g-protein pot in the UK.' },
+          { name: 'The Gym Kitchen veg meal + side salad', detail: 'Ready meal + greens', macro: '~500 kcal, 30g+ protein', tip: 'Heat the meal in the microwave, scatter salad beside it.' },
+          { name: 'Hide Creamy Mushroom Pasta + side salad', detail: 'Dr. Rupy veg option', macro: '~550 kcal, 27g protein, 8g+ fibre', tip: 'Highest-fibre ready meal option you can buy in Tesco.' }
+        ]
+      }
+    ]
+  }
+};
+
 // 7-day plan — curated combinations that balance variety, effort, and macros
 const WEEK_PLAN = [
   { day: 'Monday',    brunch: 'b1', snack: 's4', dinner: 'd3', dessert: 'x1' },
@@ -1375,6 +1651,31 @@ const main = document.getElementById('main');
 let currentTab = 'today';
 let todayPick = null;
 let libraryFilter = 'all';
+let servings = 2; // default to 2 (Ujjwal + Priya); toggle to 1 if solo
+
+function scaleAmount(amt, mult) {
+  // Scale numeric amounts in a string (e.g., "150 g" -> "300 g", "1 cup" -> "2 cup", "½ tsp" -> "1 tsp")
+  if (!amt || mult === 1) return amt;
+  const fracMap = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 0.333, '⅔': 0.667, '⅛': 0.125 };
+  const reverseFrac = { 0.5: '½', 0.25: '¼', 0.75: '¾', 0.333: '⅓', 0.667: '⅔', 1.5: '1½', 2.5: '2½', 0.125: '⅛' };
+
+  // Replace unicode fractions with decimals for parsing
+  let working = amt;
+  Object.entries(fracMap).forEach(([frac, dec]) => {
+    working = working.replace(frac, dec.toString());
+  });
+
+  // Find all numbers (including decimals) and scale them
+  return working.replace(/(\d+\.?\d*)/g, (match) => {
+    const num = parseFloat(match) * mult;
+    // Prefer fraction display for common values
+    const rounded = Math.round(num * 100) / 100;
+    if (reverseFrac[rounded]) return reverseFrac[rounded];
+    // Whole number display
+    if (rounded === Math.floor(rounded)) return rounded.toString();
+    return rounded.toString();
+  });
+}
 
 function formatDate() {
   const d = new Date();
@@ -1575,17 +1876,68 @@ function setFilter(f) {
   renderTab();
 }
 
+function setServings(n) {
+  servings = n;
+  renderTab();
+}
+
 function renderGrocery() {
   let html = `<h2 class="section">Weekly grocery list</h2>
+    <div class="servings-toggle">
+      <span class="label">Shopping for</span>
+      <div class="options">
+        <button class="${servings === 1 ? 'active' : ''}" onclick="setServings(1)">1 person</button>
+        <button class="${servings === 2 ? 'active' : ''}" onclick="setServings(2)">2 people</button>
+      </div>
+    </div>
     <div class="card"><div style="font-family:'Fraunces',serif; font-style:italic; font-size:14px; color:var(--ink-soft); line-height:1.5;">
-      One shop covers all seven days. Scale down if you'll repeat meals or are cooking for one.
+      ${servings === 2 ? 'Quantities scaled for Ujjwal + Priya for one full week.' : 'Quantities for one person for one week.'}
     </div></div>`;
   Object.entries(GROCERY).forEach(([cat, items]) => {
     html += `<div class="card grocery-cat">
       <h3>${cat}</h3>
-      <ul>${items.map(i => `<li><span>${i.item}</span><span class="g-amt">${i.amt}</span></li>`).join('')}</ul>
+      <ul>${items.map(i => `<li><span>${i.item}</span><span class="g-amt">${scaleAmount(i.amt, servings)}</span></li>`).join('')}</ul>
     </div>`;
   });
+  return html;
+}
+
+function renderOut() {
+  let html = `
+    <div class="out-hero">
+      <div class="out-hero-kicker">For when cooking isn't an option</div>
+      <h1>Grab-and-go in London &amp; Cambridge</h1>
+      <p>Four stores, three slots, vegetarian. These are category-matched picks that hit your macros. Specific products rotate — check the label: ${'>'}25g protein for a main, ${'>'}10g for a snack.</p>
+    </div>
+  `;
+
+  Object.entries(STORES).forEach(([slot, data]) => {
+    html += `
+      <div class="slot-header">
+        <h3>${slot}</h3>
+        <span class="target">Target · ${data.kcalTarget} kcal · ${data.proteinTarget}</span>
+      </div>
+      <div class="slot-note">${data.note}</div>
+    `;
+    data.options.forEach(storeGroup => {
+      html += `<div class="store-card">
+        <div class="store-name">${storeGroup.store}</div>
+        ${storeGroup.picks.map(p => `
+          <div class="pick">
+            <div class="pick-name">${p.name}</div>
+            <div class="pick-detail">${p.detail}</div>
+            <div class="pick-macro">${p.macro}</div>
+            <div class="pick-tip">${p.tip}</div>
+          </div>
+        `).join('')}
+      </div>`;
+    });
+  });
+
+  html += `<div class="card" style="margin-top:18px;"><div style="font-family:'Fraunces',serif; font-style:italic; font-size:13px; color:var(--ink-soft); line-height:1.6;">
+    Shop ranges change seasonally. Trust the label macros over the product name. Any yogurt pot with 15g+ protein, any salad with 20g+ protein, any tofu/paneer/halloumi block with veg = you're fine.
+  </div></div>`;
+
   return html;
 }
 
@@ -1594,6 +1946,7 @@ function renderTab() {
   if (currentTab === 'today') content = renderToday();
   else if (currentTab === 'week') content = renderWeek();
   else if (currentTab === 'library') content = renderLibrary();
+  else if (currentTab === 'out') content = renderOut();
   else if (currentTab === 'grocery') content = renderGrocery();
   main.innerHTML = content;
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1632,10 +1985,17 @@ function openRecipe(id) {
         <span>${effortChip(m.effort)}</span>
       </div>
     </div>
+    <div class="servings-toggle">
+      <span class="label">Cooking for</span>
+      <div class="options">
+        <button class="${servings === 1 ? 'active' : ''}" onclick="setServings(${1}); openRecipe('${m.id}')">1</button>
+        <button class="${servings === 2 ? 'active' : ''}" onclick="setServings(${2}); openRecipe('${m.id}')">2</button>
+      </div>
+    </div>
     <div class="recipe-section">
       <h3>Ingredients</h3>
       <ul class="ingredient-list">
-        ${m.ingredients.map(i => `<li><span>${i.item}</span><span class="amt">${i.amt}</span></li>`).join('')}
+        ${m.ingredients.map(i => `<li><span>${i.item}</span><span class="amt">${scaleAmount(i.amt, servings)}</span></li>`).join('')}
       </ul>
     </div>
     <div class="recipe-section">
