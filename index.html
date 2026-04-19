@@ -139,10 +139,68 @@
   .card.meal {
     cursor: pointer;
     transition: transform 0.15s ease, border-color 0.15s;
+    position: relative;
+    overflow: hidden;
+    touch-action: pan-y;
   }
   .card.meal:active {
     transform: scale(0.99);
     border-color: var(--accent);
+  }
+
+  /* Swipe mechanics */
+  .card.meal .swipe-layer {
+    position: relative;
+    transition: transform 0.25s ease;
+    background: var(--bg-card);
+  }
+  .card.meal.swiping .swipe-layer {
+    transition: none;
+  }
+  .card.meal .swipe-hint {
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 100px;
+    background: linear-gradient(90deg, transparent 0%, var(--accent-soft) 60%, var(--accent) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 20px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .card.meal.swipe-ready .swipe-hint {
+    opacity: 1;
+  }
+  .card.meal.swipe-ready .swipe-hint::before {
+    content: '↻ ';
+    font-size: 14px;
+    margin-right: 6px;
+  }
+  .card.meal .swipe-hint span {
+    transform: rotate(0deg);
+  }
+
+  /* Tiny swipe affordance indicator on first card */
+  .swipe-tip {
+    font-size: 11px;
+    color: var(--ink-faint);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    text-align: center;
+    padding: 6px 0 10px;
+    letter-spacing: 0.02em;
+  }
+  .swipe-tip::before {
+    content: '← ';
+    color: var(--accent);
+    font-weight: 600;
   }
   .card-label {
     font-size: 10px;
@@ -1958,33 +2016,174 @@ function shufflePick() {
   renderTab();
 }
 
+// Swap a single slot with a different random option of the same type
+function swapSlot(slotKey) {
+  const poolMap = { brunch: BRUNCHES, snack: SNACKS, dinner: DINNERS, dessert: DESSERTS };
+  const pool = poolMap[slotKey];
+  if (!pool) return;
+  const currentId = todayPick[slotKey].id;
+  // Pick a random different option
+  const candidates = pool.filter(m => m.id !== currentId);
+  if (candidates.length === 0) return;
+  const newPick = candidates[Math.floor(Math.random() * candidates.length)];
+  todayPick[slotKey] = newPick;
+  renderTab();
+}
+
+// Track swipe state; used by both touch and mouse
+let swipeState = null; // { cardEl, slotKey, startX, currentX, mealId, moved }
+const SWIPE_THRESHOLD = 80; // px left to trigger swap
+const TAP_THRESHOLD = 8; // px of movement still counts as tap
+
+function onPointerDown(e, cardEl) {
+  const slotKey = cardEl.dataset.slot;
+  if (!slotKey) return; // not a swappable card
+  const touch = e.touches ? e.touches[0] : e;
+  swipeState = {
+    cardEl,
+    slotKey,
+    startX: touch.clientX,
+    startY: touch.clientY,
+    currentX: touch.clientX,
+    mealId: cardEl.dataset.mealId,
+    moved: false,
+    horizontal: null // not yet determined
+  };
+  cardEl.classList.add('swiping');
+}
+
+function onPointerMove(e) {
+  if (!swipeState) return;
+  const touch = e.touches ? e.touches[0] : e;
+  const dx = touch.clientX - swipeState.startX;
+  const dy = touch.clientY - swipeState.startY;
+
+  // Determine direction lock on first meaningful movement
+  if (swipeState.horizontal === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+    swipeState.horizontal = Math.abs(dx) > Math.abs(dy);
+  }
+  // If this is a vertical scroll, release and let page scroll
+  if (swipeState.horizontal === false) {
+    swipeState.cardEl.classList.remove('swiping');
+    swipeState = null;
+    return;
+  }
+  if (!swipeState.horizontal) return;
+
+  // Only respond to left swipes (negative dx)
+  if (dx < 0) {
+    swipeState.moved = true;
+    swipeState.currentX = touch.clientX;
+    const layer = swipeState.cardEl.querySelector('.swipe-layer');
+    if (layer) layer.style.transform = `translateX(${dx}px)`;
+    if (Math.abs(dx) > SWIPE_THRESHOLD) {
+      swipeState.cardEl.classList.add('swipe-ready');
+    } else {
+      swipeState.cardEl.classList.remove('swipe-ready');
+    }
+    if (e.cancelable) e.preventDefault();
+  }
+}
+
+function onPointerUp(e) {
+  if (!swipeState) return;
+  const dx = swipeState.currentX - swipeState.startX;
+  const cardEl = swipeState.cardEl;
+  const slotKey = swipeState.slotKey;
+  const moved = swipeState.moved && Math.abs(dx) > TAP_THRESHOLD;
+  const shouldSwap = moved && dx < -SWIPE_THRESHOLD;
+
+  const layer = cardEl.querySelector('.swipe-layer');
+  cardEl.classList.remove('swiping');
+
+  if (shouldSwap) {
+    // Animate out, then swap
+    if (layer) layer.style.transform = `translateX(-100%)`;
+    setTimeout(() => {
+      swapSlot(slotKey);
+    }, 200);
+  } else {
+    // Snap back
+    if (layer) layer.style.transform = '';
+    cardEl.classList.remove('swipe-ready');
+  }
+
+  // Set a flag on the card so the upcoming click event (triggered by touchend) knows to suppress
+  if (moved) {
+    cardEl.dataset.suppressClick = '1';
+    setTimeout(() => { delete cardEl.dataset.suppressClick; }, 350);
+  }
+  swipeState = null;
+}
+
+// Called by onclick on each meal card
+function handleCardTap(e, mealId) {
+  const card = e.currentTarget;
+  // If we just finished a swipe on this card, don't open the recipe
+  if (card.dataset.suppressClick === '1') {
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+  openRecipe(mealId);
+}
+
+// Attach global touch/mouse listeners (once)
+function wireSwipeEvents() {
+  document.addEventListener('touchstart', (e) => {
+    const card = e.target.closest('.card.meal[data-slot]');
+    if (card) onPointerDown(e, card);
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (swipeState) onPointerMove(e);
+  }, { passive: false });
+  document.addEventListener('touchend', onPointerUp, { passive: true });
+  document.addEventListener('touchcancel', onPointerUp, { passive: true });
+
+  // Mouse (for laptop testing)
+  document.addEventListener('mousedown', (e) => {
+    const card = e.target.closest('.card.meal[data-slot]');
+    if (card) onPointerDown(e, card);
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (swipeState) onPointerMove(e);
+  });
+  document.addEventListener('mouseup', (e) => {
+    if (swipeState) onPointerUp(e);
+  });
+}
+
 function effortChip(effort) {
   const map = { quick: ['effort-quick', 'Quick'], moderate: ['effort-mod', 'Moderate'], elaborate: ['effort-big', 'Elaborate'] };
   const [cls, label] = map[effort] || map.moderate;
   return `<span class="effort-chip ${cls}">${label}</span>`;
 }
 
-function mealCard(meal, label) {
+function mealCard(meal, label, slotKey) {
+  const slotAttr = slotKey ? `data-slot="${slotKey}"` : '';
   return `
-    <div class="card meal" onclick="openRecipe('${meal.id}')">
-      <div class="card-label">
-        <span>${label}</span>
-        ${effortChip(meal.effort)}
-      </div>
-      <div class="meal-name">${meal.name}</div>
-      <div class="meal-why">${meal.why}</div>
-      <div class="stats">
-        <div class="stat">
-          <div class="stat-val">${meal.kcal}<span class="unit">kcal</span></div>
-          <div class="stat-key">Energy</div>
+    <div class="card meal" ${slotAttr} data-meal-id="${meal.id}" onclick="handleCardTap(event, '${meal.id}')">
+      <div class="swipe-hint"><span>Swap</span></div>
+      <div class="swipe-layer">
+        <div class="card-label">
+          <span>${label}</span>
+          ${effortChip(meal.effort)}
         </div>
-        <div class="stat">
-          <div class="stat-val">${meal.protein}<span class="unit">g</span></div>
-          <div class="stat-key">Protein</div>
-        </div>
-        <div class="stat">
-          <div class="stat-val" style="font-size:14px; padding-top:2px;">${meal.time}</div>
-          <div class="stat-key">Time</div>
+        <div class="meal-name">${meal.name}</div>
+        <div class="meal-why">${meal.why}</div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-val">${meal.kcal}<span class="unit">kcal</span></div>
+            <div class="stat-key">Energy</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">${meal.protein}<span class="unit">g</span></div>
+            <div class="stat-key">Protein</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" style="font-size:14px; padding-top:2px;">${meal.time}</div>
+            <div class="stat-key">Time</div>
+          </div>
         </div>
       </div>
     </div>
@@ -2009,7 +2208,8 @@ function renderToday() {
           <div class="stat-key">Protein</div>
         </div>
       </div>
-      <button class="shuffle-btn" onclick="shufflePick()">Shuffle pairing</button>
+      <button class="shuffle-btn" onclick="shufflePick()">Shuffle all meals</button>
+      <div class="swipe-tip">Swipe any meal card left to swap just that one</div>
     </div>
 
     <h2 class="section">~9 am &middot; Post-workout</h2>
@@ -2028,16 +2228,16 @@ function renderToday() {
     </div>
 
     <h2 class="section">11 am &middot; Brunch</h2>
-    ${mealCard(todayPick.brunch, 'Late Brunch')}
+    ${mealCard(todayPick.brunch, 'Late Brunch', 'brunch')}
 
     <h2 class="section">~2:30 pm &middot; Snack</h2>
-    ${mealCard(todayPick.snack, 'Mid-window Snack')}
+    ${mealCard(todayPick.snack, 'Mid-window Snack', 'snack')}
 
     <h2 class="section">6 pm &middot; Dinner</h2>
-    ${mealCard(todayPick.dinner, 'Early Dinner')}
+    ${mealCard(todayPick.dinner, 'Early Dinner', 'dinner')}
 
     <h2 class="section">After dinner &middot; Natural dessert</h2>
-    ${mealCard(todayPick.dessert, 'Dessert &middot; no refined sugar')}
+    ${mealCard(todayPick.dessert, 'Dessert &middot; no refined sugar', 'dessert')}
   `;
 }
 
@@ -2270,6 +2470,7 @@ function closeRecipe() {
 
 // Initial render
 renderTab();
+wireSwipeEvents();
 </script>
 
 </body>
